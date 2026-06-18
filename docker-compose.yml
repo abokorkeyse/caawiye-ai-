@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: agentworks-db
+    restart: always
+    environment:
+      POSTGRES_USER: agentworks_user
+      POSTGRES_PASSWORD: strong_db_password
+      POSTGRES_DB: agentworks_prod
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  web:
+    build: .
+    container_name: agentworks-web
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: "postgresql://agentworks_user:strong_db_password@db:5432/agentworks_prod?schema=public"
+      OPENROUTER_API_KEY: "${OPENROUTER_API_KEY}"
+    depends_on:
+      - db
+
+volumes:
+  postgres_data:
